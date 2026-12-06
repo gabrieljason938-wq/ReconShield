@@ -1,0 +1,19 @@
+Finding ID,Title,Severity,Status,Verification,CVE,CVSS,Endpoint,Detection Method,Detected At
+7c470cda-ec4a-49c9-88af-e2f9f2af7d61,Missing Cache-Control Header,LOW,OPEN,confirmed,N/A,3.1,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.923356+00:00
+2f8aa0fa-f845-48be-ab80-7e16bb9c8d92,Sensitive File Exposed: /.git/HEAD,MEDIUM,OPEN,confirmed,N/A,6.5,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.844910+00:00
+e01ceed3-92c6-4dad-9c98-ab1af1206056,Standard File Accessible: /sitemap.xml,INFO,OPEN,confirmed,N/A,N/A,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.791871+00:00
+1c67afae-215b-415a-bcae-15bc4c6d45c3,Standard File Accessible: /robots.txt,INFO,OPEN,confirmed,N/A,N/A,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.750183+00:00
+07dedaa4-0273-47ab-a202-7c630a3e79a2,CORS Wildcard Origin with Credentials Allowed,HIGH,OPEN,confirmed,N/A,8.1,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.690803+00:00
+b85ef321-81b3-4e38-9e5a-cecbdc886dd8,Technology Version Disclosed via X-Powered-By Header,MEDIUM,OPEN,confirmed,N/A,5.3,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.655932+00:00
+31869a3b-aaa4-4fa3-9308-1dcb0093b4ba,Server Version Disclosed in Header,MEDIUM,OPEN,confirmed,N/A,5.3,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.620418+00:00
+f69fe72e-e3b4-428a-8f0e-09930456beb3,Cookie 'session_id' Missing or Permissive SameSite Attribute,LOW,OPEN,confirmed,N/A,3.1,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.584217+00:00
+75976a47-1b9a-4410-8bba-926c786cf3b1,Cookie 'session_id' Missing HttpOnly Flag,MEDIUM,OPEN,confirmed,N/A,5.3,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.544633+00:00
+e88b24c0-3434-430e-b604-b929a52011f0,Cookie 'session_id' Missing Secure Flag,MEDIUM,OPEN,confirmed,N/A,5.3,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.505622+00:00
+481fcd65-3c1a-4a31-834d-d3c18040befc,Missing Cross-Origin-Resource-Policy Header,INFO,OPEN,confirmed,N/A,N/A,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.469655+00:00
+ea615300-0078-41ca-9ae1-2427e2f86746,Missing Cross-Origin-Opener-Policy Header,LOW,OPEN,confirmed,N/A,3.1,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.430203+00:00
+f2f289d6-2ecd-4d6e-9056-921b87c2091a,Missing Permissions-Policy Header,INFO,OPEN,confirmed,N/A,N/A,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.390592+00:00
+308fde08-6fe2-4cc1-9318-b5346f3acb21,Missing Referrer-Policy Header,LOW,OPEN,confirmed,N/A,3.1,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.351979+00:00
+16ceb30c-a065-4fe8-93af-0845e58f9fd9,Missing or Weak X-Content-Type-Options Header,LOW,OPEN,confirmed,N/A,3.1,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.315608+00:00
+d3968707-5fb5-4f37-85b6-571aa1d4c9d4,Missing Clickjacking Protection (X-Frame-Options / frame-ancestors),MEDIUM,OPEN,confirmed,N/A,4.3,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.283667+00:00
+b3926a4c-557c-4db9-948e-49bfd5830527,Missing Content-Security-Policy Header,HIGH,OPEN,confirmed,N/A,6.1,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.221288+00:00
+86f1881d-4be9-4323-85a7-6c3863a167ff,Plain HTTP Content Served Without HTTPS Redirect,MEDIUM,OPEN,confirmed,N/A,5.3,https://misconfigured.reconshield.local,Automated TLS/Header Analysis,2026-11-21T16:45:59.185169+00:00

@@ -1,0 +1,25 @@
+check_key: "cookies"
+title: "Cookie Security Flags (Secure, HttpOnly, SameSite)"
+category: "WEB_CONFIGURATION"
+severity_default: "MEDIUM"
+
+small_business_summary: |
+  Cookies store login sessions and preferences. If cookies lack security flags, rogue scripts 
+  can read customer credentials, or malicious websites can hijack active user sessions 
+  (cross-site request forgery).
+
+developer_guidance:
+  flags: |
+    # Ensure every Set-Cookie header sets:
+    # 1. Secure (only transmit via HTTPS)
+    # 2. HttpOnly (prevent JavaScript access via document.cookie)
+    # 3. SameSite=Lax or SameSite=Strict (prevent cross-site request forgery)
+    Set-Cookie: session_id=...; Path=/; Secure; HttpOnly; SameSite=Lax
+  frameworks:
+    express: "cookieSession({ secure: true, httpOnly: true, sameSite: 'lax' })"
+    django: "SESSION_COOKIE_SECURE = True; SESSION_COOKIE_HTTPONLY = True; SESSION_COOKIE_SAMESITE = 'Lax'"
+    fastapi: "response.set_cookie(key='session', value='...', secure=True, httponly=True, samesite='lax')"
+
+references:
+  - "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+  - "https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies"

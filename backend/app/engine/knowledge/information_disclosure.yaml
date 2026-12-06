@@ -1,0 +1,24 @@
+check_key: "information_disclosure"
+title: "Information & Version Disclosure"
+category: "INFORMATION_DISCLOSURE"
+severity_default: "LOW"
+
+small_business_summary: |
+  Web servers often broadcast exact version numbers (e.g., Apache/2.4.52 or PHP/8.1) in response 
+  headers and error pages. While not a direct hole itself, this information acts as a roadmap 
+  for automated scanning bots seeking known unpatched software flaws.
+
+developer_guidance:
+  nginx: |
+    # In /etc/nginx/nginx.conf:
+    server_tokens off;
+  apache: |
+    # In /etc/apache2/conf-available/security.conf:
+    ServerTokens Prod
+    ServerSignature Off
+  php: |
+    # In php.ini:
+    expose_php = Off
+
+references:
+  - "https://cheatsheetseries.owasp.org/cheatsheets/Information_Leakage_Protection_Cheat_Sheet.html"

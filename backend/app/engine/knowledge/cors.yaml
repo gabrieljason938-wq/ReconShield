@@ -1,0 +1,24 @@
+check_key: "cors"
+title: "Cross-Origin Resource Sharing (CORS) Misconfiguration"
+category: "WEB_CONFIGURATION"
+severity_default: "HIGH"
+
+small_business_summary: |
+  CORS controls which third-party websites can read private data from your web applications. 
+  Permitting any external website (*) to read private customer sessions with credentials 
+  allows malicious sites to steal authenticated data.
+
+developer_guidance:
+  general: |
+    # Never reflect the Origin header dynamically when Access-Control-Allow-Credentials is true.
+    # Maintain an explicit whitelist of allowed domain origins.
+  nginx: |
+    # Example explicit whitelist checking:
+    # if ($http_origin ~* "^https://(app\.example\.com|admin\.example\.com)$") {
+    #     add_header Access-Control-Allow-Origin "$http_origin";
+    #     add_header Access-Control-Allow-Credentials "true";
+    # }
+
+references:
+  - "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Origin_Resource_Sharing_Cheat_Sheet.html"
+  - "https://portswigger.net/web-security/cors"

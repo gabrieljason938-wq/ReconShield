@@ -1,0 +1,37 @@
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+exclude = [
+    ".venv",
+    "backend/.venv",
+    "node_modules",
+    "dist",
+    "backend/alembic/versions",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes (unused imports, undefined variables, etc.)
+    "B",   # flake8-bugbear
+]
+ignore = [
+    "B008", # fastapi Depends in function argument defaults
+    "E501", # line too long
+    "B007", # loop control variable not used
+]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = false
+warn_unused_configs = true
+ignore_missing_imports = true
+explicit_package_bases = true
+mypy_path = "."
+exclude = [
+    "backend/.venv",
+    "node_modules",
+    "dist",
+    "backend/alembic",
+]

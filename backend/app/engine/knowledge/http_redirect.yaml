@@ -1,0 +1,30 @@
+check_key: "http_redirect"
+title: "HTTP to HTTPS Permanent Redirection"
+category: "TRANSPORT_SECURITY"
+severity_default: "MEDIUM"
+
+small_business_summary: |
+  Your website should automatically send visitors from insecure (http://) addresses to 
+  secure (https://) encrypted connections. Without this, visitors' passwords, contact 
+  information, or credit card details could be intercepted by eavesdroppers on public 
+  Wi-Fi networks.
+
+developer_guidance:
+  nginx: |
+    server {
+        listen 80 default_server;
+        server_name _;
+        return 301 https://$host$request_uri;
+    }
+  apache: |
+    RewriteEngine On
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  caddy: |
+    # Caddy enables automatic HTTP->HTTPS redirection by default.
+  cloudflare: |
+    Enable "Always Use HTTPS" in Cloudflare SSL/TLS settings under Edge Certificates.
+
+references:
+  - "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Protection_Cheat_Sheet.html"
+  - "https://developer.mozilla.org/en-US/docs/Web/Security/Transport_Layer_Security"

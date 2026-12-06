@@ -1,0 +1,176 @@
+/**
+ * ReconShield Design System Tokens
+ * Extracted from Stitch Design System Specification & UI Component Board
+ * WCAG 2.2 AA Calibrated Telemetry Palette
+ */
+
+:root {
+  /* ── Brand Color Palette ── */
+  --color-brand-forest: #1b5238;
+  --color-brand-action: #26734d;
+  --color-brand-sage: #4e9f76;
+  --color-brand-soft-mint: #ddf4e5;
+  --color-brand-pale-mint: #edf8f0;
+
+  /* ── Neutrals & Surfaces ── */
+  --color-neutral-canvas: #f4f5f7;
+  --color-neutral-card: #ffffff;
+  --color-neutral-muted: #f8faf8;
+  --color-neutral-text-primary: #17211b;
+  --color-neutral-text-secondary: #69756d;
+  --color-neutral-border: #e5e7eb;
+
+  /* ── Material / Architectural Surfaces (from Stitch Spec) ── */
+  --color-surface-mint-canvas: #f0fdf2;
+  --color-surface-container-low: #eaf7ed;
+  --color-surface-container: #e4f1e7;
+  --color-surface-container-high: #dfebe1;
+  --color-surface-container-highest: #d9e6dc;
+  --color-outline: #6f7a71;
+  --color-outline-variant: #bfc9c0;
+
+  /* ── Severity Tokens: Stitch Spec Original ── */
+  --color-severity-critical-fg-stitch: #991b1b;
+  --color-severity-critical-bg-stitch: #fee2e2;
+
+  --color-severity-high-fg-stitch: #dc2626;
+  --color-severity-high-bg-stitch: #fee2e2;
+
+  --color-severity-medium-fg-stitch: #d97706;
+  --color-severity-medium-bg-stitch: #fef3c7;
+
+  --color-severity-low-fg-stitch: #2563eb;
+  --color-severity-low-bg-stitch: #dbeafe;
+
+  --color-severity-info-fg-stitch: #64748b;
+  --color-severity-info-bg-stitch: #f1f5f9;
+
+  --color-severity-passed-fg-stitch: #26734d;
+  --color-severity-passed-bg-stitch: #ddf4e5;
+
+  /* ── Severity Tokens: WCAG AA Calibrated (Minimally Darker Proposals for AA Normal >= 4.5:1) ── */
+  /* Critical passes AA out of the box (6.80:1) */
+  --color-severity-critical-fg: #991b1b;
+  --color-severity-critical-bg: #fee2e2;
+
+  /* High: #DC2626 was 3.95:1 (fails AA normal). Calibrated to #CF1919 (4.52:1) */
+  --color-severity-high-fg: #cf1919;
+  --color-severity-high-bg: #fee2e2;
+
+  /* Medium: #D97706 was 2.86:1 (fails AA normal & large). Calibrated to #B45309 (4.50:1) */
+  --color-severity-medium-fg: #b45309;
+  --color-severity-medium-bg: #fef3c7;
+
+  /* Low: #2563EB was 4.24:1 (fails AA normal). Calibrated to #205ee6 (4.52:1) */
+  --color-severity-low-fg: #205ee6;
+  --color-severity-low-bg: #dbeafe;
+
+  /* Informational: #64748B was 4.34:1 (fails AA normal). Calibrated to #617188 (4.54:1) */
+  --color-severity-info-fg: #617188;
+  --color-severity-info-bg: #f1f5f9;
+
+  /* Passed passes AA out of the box (4.98:1) */
+  --color-severity-passed-fg: #26734d;
+  --color-severity-passed-bg: #ddf4e5;
+
+  /* ── Border Radius ── */
+  --radius-sm: 0.25rem;       /* 4px */
+  --radius-default: 0.5rem;   /* 8px */
+  --radius-md: 0.75rem;      /* 12px */
+  --radius-card: 1rem;       /* 16px - strict card geometry per spec */
+  --radius-lg: 1rem;         /* 16px */
+  --radius-xl: 1.5rem;       /* 24px */
+  --radius-full: 9999px;
+
+  /* ── Elevation Shadows (Stitch Multi-layer Ambient Shadows) ── */
+  --shadow-level-0: none;
+  --shadow-level-1: 0 1px 3px rgba(23, 33, 27, 0.04), 0 1px 2px rgba(23, 33, 27, 0.02);
+  --shadow-level-2: 0 4px 6px -1px rgba(23, 33, 27, 0.06), 0 2px 4px -2px rgba(23, 33, 27, 0.04);
+  --shadow-level-3: 0 20px 25px -5px rgba(23, 33, 27, 0.08), 0 8px 10px -6px rgba(23, 33, 27, 0.04);
+  --shadow-level-4: 0 25px 50px -12px rgba(23, 33, 27, 0.15);
+
+  /* ── Spacing Scale (8pt rhythmic architecture with 4pt baseline) ── */
+  --space-xs: 0.25rem;       /* 4px */
+  --space-sm: 0.5rem;        /* 8px */
+  --space-md: 1rem;          /* 16px */
+  --space-lg: 1.5rem;        /* 24px */
+  --space-xl: 2rem;          /* 32px */
+  --space-gutter-sm: 1rem;   /* 16px */
+  --space-gutter: 1.5rem;     /* 24px */
+  --space-gutter-lg: 2rem;   /* 32px */
+  --space-margin-mobile: 1rem; /* 16px */
+  --space-margin: 2rem;       /* 32px */
+  --space-margin-desktop: 2.5rem; /* 40px */
+
+  /* ── Font Families ── */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+
+  /* ── Breakpoints ── */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}
+
+/* ── Tailwind v4 @theme Registration ── */
+@theme {
+  /* Brand colors */
+  --color-forest: var(--color-brand-forest);
+  --color-action: var(--color-brand-action);
+  --color-sage: var(--color-brand-sage);
+  --color-soft-mint: var(--color-brand-soft-mint);
+  --color-pale-mint: var(--color-brand-pale-mint);
+
+  /* Neutrals */
+  --color-canvas: var(--color-neutral-canvas);
+  --color-card: var(--color-neutral-card);
+  --color-muted-surface: var(--color-neutral-muted);
+  --color-text-primary: var(--color-neutral-text-primary);
+  --color-text-secondary: var(--color-neutral-text-secondary);
+  --color-base-border: var(--color-neutral-border);
+
+  /* Primary aliases */
+  --color-primary: var(--color-brand-forest);
+  --color-primary-action: var(--color-brand-action);
+  --color-primary-container: var(--color-brand-action);
+  --color-on-primary: #ffffff;
+
+  /* Severity pairs (WCAG calibrated) */
+  --color-severity-critical-fg: var(--color-severity-critical-fg);
+  --color-severity-critical-bg: var(--color-severity-critical-bg);
+  --color-severity-high-fg: var(--color-severity-high-fg);
+  --color-severity-high-bg: var(--color-severity-high-bg);
+  --color-severity-medium-fg: var(--color-severity-medium-fg);
+  --color-severity-medium-bg: var(--color-severity-medium-bg);
+  --color-severity-low-fg: var(--color-severity-low-fg);
+  --color-severity-low-bg: var(--color-severity-low-bg);
+  --color-severity-info-fg: var(--color-severity-info-fg);
+  --color-severity-info-bg: var(--color-severity-info-bg);
+  --color-severity-passed-fg: var(--color-severity-passed-fg);
+  --color-severity-passed-bg: var(--color-severity-passed-bg);
+
+  /* Radii */
+  --radius-card: 1rem; /* 16px card radius */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* Shadows */
+  --shadow-level-1: var(--shadow-level-1);
+  --shadow-level-2: var(--shadow-level-2);
+  --shadow-level-3: var(--shadow-level-3);
+  --shadow-level-4: var(--shadow-level-4);
+
+  /* Typography */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  /* Breakpoints */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+}

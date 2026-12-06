@@ -1,0 +1,29 @@
+check_key: "tls_certificate"
+title: "TLS Certificate Validity & Configuration"
+category: "TRANSPORT_SECURITY"
+severity_default: "HIGH"
+
+small_business_summary: |
+  Your digital security certificate (SSL/TLS certificate) proves your website's identity 
+  and encrypts customer data. If it expires, doesn't match your web address, or uses 
+  obsolete encryption keys, browsers will warn visitors that your site is unsafe, driving 
+  away customers and harming brand reputation.
+
+developer_guidance:
+  certbot: |
+    # Automate certificate renewal with Let's Encrypt Certbot:
+    certbot renew --dry-run
+    # Set up systemd timer or cron job for auto-renewal:
+    # 0 0,12 * * * root python3 -c 'import random; import time; time.sleep(random.random() * 3600)' && certbot renew -q
+  nginx: |
+    ssl_certificate /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+  apache: |
+    SSLEngine on
+    SSLCertificateFile /etc/letsencrypt/live/example.com/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/example.com/privkey.pem
+
+references:
+  - "https://wiki.mozilla.org/Security/Server_Side_TLS"
+  - "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Protection_Cheat_Sheet.html"

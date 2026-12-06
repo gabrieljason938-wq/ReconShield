@@ -1,0 +1,450 @@
+{
+  "report_id": "RS-2026-F27F",
+  "assessment_id": "a-6b86546e",
+  "generated_at": "2026-11-21T16:46:00.412757+00:00",
+  "target_url": "http://misconfigured.reconshield.local:8081",
+  "profile": "EXTENDED_LAB",
+  "executive_summary": "Security assessment completed with a Posture Score of 25/100 (Grade F, Critical Risk). Identified 18 total findings (0 Critical, 2 High, 7 Medium, 5 Low).",
+  "posture_score": 25,
+  "grade": "F",
+  "risk_level": "Critical Risk",
+  "projected_score": 55,
+  "cve_snapshot_date": "2026-11-20 UTC (30 curated advisories)",
+  "cve_data_snapshot_date": "2026-11-20 UTC (30 curated advisories)",
+  "findings_summary": {
+    "low": 5,
+    "high": 2,
+    "info": 4,
+    "medium": 7,
+    "critical": 0
+  },
+  "findings_count": 18,
+  "critical_count": 0,
+  "high_count": 2,
+  "medium_count": 7,
+  "low_count": 5,
+  "informational_count": 4,
+  "scope_and_verification": {
+    "target_url": "http://misconfigured.reconshield.local:8081",
+    "scope_authorization_confirmed": true,
+    "verification_status": "VERIFIED"
+  },
+  "methodology": {
+    "engine": "ReconShield Security Assessment Engine",
+    "rules": "Non-intrusive, authorized-only external security assessment",
+    "network_gateway": "AuditedNetworkClient (SSRF protected, pinned IP)",
+    "intrusive_exploitation_performed": false
+  },
+  "limitations": [
+    "Linux distributions (Debian, Ubuntu, RHEL, Alpine) routinely backport security fixes without updating upstream version numbers.",
+    "Zero exploit verification: Findings with POTENTIAL confidence are inferred from observed banners and headers.",
+    "Assessment covers only perimeter endpoints in approved scope at the time of execution.",
+    "Non-intrusive safety boundary: No functional exploits, credential brute-forcing, or denial-of-service tests performed."
+  ],
+  "findings": [
+    {
+      "id": "7c470cda-ec4a-49c9-88af-e2f9f2af7d61",
+      "title": "Missing Cache-Control Header",
+      "severity": "LOW",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"header\": \"cache-control\", \"value\": null}",
+      "impact": "The root page did not set a Cache-Control response header.  Without explicit cache directives, browsers and proxies may cache sensitive page content, which could be retrieved from browser history or shared caches by unauthorized users.",
+      "remediation": [
+        "Add 'Cache-Control: no-store, no-cache, must-revalidate' to responses that contain authenticated or sensitive content."
+      ],
+      "cvss": 3.1,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.923356+00:00",
+      "description": "The root page did not set a Cache-Control response header.  Without explicit cache directives, browsers and proxies may cache sensitive page content, which could be retrieved from browser history or shared caches by unauthorized users."
+    },
+    {
+      "id": "2f8aa0fa-f845-48be-ab80-7e16bb9c8d92",
+      "title": "Sensitive File Exposed: /.git/HEAD",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"path\": \"/.git/HEAD\", \"status_code\": 200, \"signature_matched\": true}",
+      "impact": "The sensitive path '/.git/HEAD' returned HTTP 200 and the response matches a known signature indicating the file is genuine.  This may expose credentials, secrets, source-control metadata, or configuration details.",
+      "remediation": [
+        "Restrict public access to '/.git/HEAD'.  Move secrets out of web-accessible directories.  Add this path to your web server's deny rules."
+      ],
+      "cvss": 6.5,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.844910+00:00",
+      "description": "The sensitive path '/.git/HEAD' returned HTTP 200 and the response matches a known signature indicating the file is genuine.  This may expose credentials, secrets, source-control metadata, or configuration details."
+    },
+    {
+      "id": "e01ceed3-92c6-4dad-9c98-ab1af1206056",
+      "title": "Standard File Accessible: /sitemap.xml",
+      "severity": "INFO",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"path\": \"/sitemap.xml\", \"status_code\": 200}",
+      "impact": "The file '/sitemap.xml' (sitemap.xml) returned HTTP 200. Standard files like robots.txt or security.txt are often intentional; review their contents manually to ensure no sensitive paths are listed.",
+      "remediation": [
+        "Review '/sitemap.xml' to ensure it does not expose sensitive paths or information."
+      ],
+      "cvss": null,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.791871+00:00",
+      "description": "The file '/sitemap.xml' (sitemap.xml) returned HTTP 200. Standard files like robots.txt or security.txt are often intentional; review their contents manually to ensure no sensitive paths are listed."
+    },
+    {
+      "id": "1c67afae-215b-415a-bcae-15bc4c6d45c3",
+      "title": "Standard File Accessible: /robots.txt",
+      "severity": "INFO",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"path\": \"/robots.txt\", \"status_code\": 200}",
+      "impact": "The file '/robots.txt' (robots.txt) returned HTTP 200. Standard files like robots.txt or security.txt are often intentional; review their contents manually to ensure no sensitive paths are listed.",
+      "remediation": [
+        "Review '/robots.txt' to ensure it does not expose sensitive paths or information."
+      ],
+      "cvss": null,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.750183+00:00",
+      "description": "The file '/robots.txt' (robots.txt) returned HTTP 200. Standard files like robots.txt or security.txt are often intentional; review their contents manually to ensure no sensitive paths are listed."
+    },
+    {
+      "id": "07dedaa4-0273-47ab-a202-7c630a3e79a2",
+      "title": "CORS Wildcard Origin with Credentials Allowed",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"url\": \"http://misconfigured.reconshield.local:8081/\", \"status_code\": 200, \"access-control-allow-origin\": \"*\", \"access-control-allow-credentials\": \"true\"}",
+      "impact": "The server responds with 'Access-Control-Allow-Origin: *' and 'Access-Control-Allow-Credentials: true'.  This combination allows any malicious website to make credentialed cross-origin requests (cookies, HTTP auth) and read the response, enabling cross-site data theft.  Note: browsers block this combination per the Fetch specification, but some custom HTTP clients or server misconfigurations may still be exploitable.",
+      "remediation": [
+        "Never combine 'Access-Control-Allow-Origin: *' with 'Access-Control-Allow-Credentials: true'.  Reflect only specific, whitelisted origins when credentials are needed."
+      ],
+      "cvss": 8.1,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.690803+00:00",
+      "description": "The server responds with 'Access-Control-Allow-Origin: *' and 'Access-Control-Allow-Credentials: true'.  This combination allows any malicious website to make credentialed cross-origin requests (cookies, HTTP auth) and read the response, enabling cross-site data theft.  Note: browsers block this combination per the Fetch specification, but some custom HTTP clients or server misconfigurations may still be exploitable."
+    },
+    {
+      "id": "b85ef321-81b3-4e38-9e5a-cecbdc886dd8",
+      "title": "Technology Version Disclosed via X-Powered-By Header",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"header\": \"X-Powered-By\", \"value\": \"PHP/7.2.24\"}",
+      "impact": "The 'X-Powered-By' response header discloses version information: 'PHP/7.2.24'.  This can help attackers fingerprint the application framework.",
+      "remediation": [
+        "Remove or suppress the X-Powered-By header (e.g., 'Header unset X-Powered-By' in Apache, or 'server_tokens off' equivalent)."
+      ],
+      "cvss": 5.3,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.655932+00:00",
+      "description": "The 'X-Powered-By' response header discloses version information: 'PHP/7.2.24'.  This can help attackers fingerprint the application framework."
+    },
+    {
+      "id": "31869a3b-aaa4-4fa3-9308-1dcb0093b4ba",
+      "title": "Server Version Disclosed in Header",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"header\": \"Server\", \"value\": \"Apache/2.4.29 (Ubuntu), Apache/2.4.29 (Ubuntu)\"}",
+      "impact": "The 'Server' response header discloses version information: 'Apache/2.4.29 (Ubuntu), Apache/2.4.29 (Ubuntu)'.  Specific version strings help attackers identify unpatched components.",
+      "remediation": [
+        "Configure your web server to suppress or generalize the Server header (e.g., 'Server: nginx' without version)."
+      ],
+      "cvss": 5.3,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.620418+00:00",
+      "description": "The 'Server' response header discloses version information: 'Apache/2.4.29 (Ubuntu), Apache/2.4.29 (Ubuntu)'.  Specific version strings help attackers identify unpatched components."
+    },
+    {
+      "id": "f69fe72e-e3b4-428a-8f0e-09930456beb3",
+      "title": "Cookie 'session_id' Missing or Permissive SameSite Attribute",
+      "severity": "LOW",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"cookie_name\": \"session_id\", \"samesite\": null}",
+      "impact": "The cookie 'session_id' is missing the SameSite attribute. Without SameSite=Strict or SameSite=Lax, the cookie is sent on cross-site requests, increasing CSRF risk.",
+      "remediation": [
+        "Set SameSite=Lax or SameSite=Strict on the 'session_id' cookie."
+      ],
+      "cvss": 3.1,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.584217+00:00",
+      "description": "The cookie 'session_id' is missing the SameSite attribute. Without SameSite=Strict or SameSite=Lax, the cookie is sent on cross-site requests, increasing CSRF risk."
+    },
+    {
+      "id": "75976a47-1b9a-4410-8bba-926c786cf3b1",
+      "title": "Cookie 'session_id' Missing HttpOnly Flag",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"cookie_name\": \"session_id\", \"httponly\": false}",
+      "impact": "The cookie 'session_id' is set without the HttpOnly attribute.  Without HttpOnly, the cookie is accessible via JavaScript (document.cookie), making it vulnerable to theft via XSS attacks.",
+      "remediation": [
+        "Set the HttpOnly attribute on the 'session_id' cookie: Set-Cookie: session_id=<value>; HttpOnly; ..."
+      ],
+      "cvss": 5.3,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.544633+00:00",
+      "description": "The cookie 'session_id' is set without the HttpOnly attribute.  Without HttpOnly, the cookie is accessible via JavaScript (document.cookie), making it vulnerable to theft via XSS attacks."
+    },
+    {
+      "id": "e88b24c0-3434-430e-b604-b929a52011f0",
+      "title": "Cookie 'session_id' Missing Secure Flag",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"cookie_name\": \"session_id\", \"secure\": false}",
+      "impact": "The cookie 'session_id' is set without the Secure attribute.  Without Secure, the cookie may be transmitted over unencrypted HTTP connections, exposing session tokens to network interception.",
+      "remediation": [
+        "Set the Secure attribute on the 'session_id' cookie: Set-Cookie: session_id=<value>; Secure; ..."
+      ],
+      "cvss": 5.3,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.505622+00:00",
+      "description": "The cookie 'session_id' is set without the Secure attribute.  Without Secure, the cookie may be transmitted over unencrypted HTTP connections, exposing session tokens to network interception."
+    },
+    {
+      "id": "481fcd65-3c1a-4a31-834d-d3c18040befc",
+      "title": "Missing Cross-Origin-Resource-Policy Header",
+      "severity": "INFO",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"header\": \"cross-origin-resource-policy\", \"value\": null}",
+      "impact": "The Cross-Origin-Resource-Policy header is absent.  Without CORP, resources served by this origin can be embedded by cross-origin pages.",
+      "remediation": [
+        "Set the header: 'Cross-Origin-Resource-Policy: same-origin'"
+      ],
+      "cvss": null,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.469655+00:00",
+      "description": "The Cross-Origin-Resource-Policy header is absent.  Without CORP, resources served by this origin can be embedded by cross-origin pages."
+    },
+    {
+      "id": "ea615300-0078-41ca-9ae1-2427e2f86746",
+      "title": "Missing Cross-Origin-Opener-Policy Header",
+      "severity": "LOW",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"header\": \"cross-origin-opener-policy\", \"value\": null}",
+      "impact": "The Cross-Origin-Opener-Policy header is absent.  Without COOP, cross-origin pages may gain access to this page's window handle, enabling cross-site information leaks and attacks such as Spectre-based side-channel exploits.",
+      "remediation": [
+        "Set the header: 'Cross-Origin-Opener-Policy: same-origin'"
+      ],
+      "cvss": 3.1,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.430203+00:00",
+      "description": "The Cross-Origin-Opener-Policy header is absent.  Without COOP, cross-origin pages may gain access to this page's window handle, enabling cross-site information leaks and attacks such as Spectre-based side-channel exploits."
+    },
+    {
+      "id": "f2f289d6-2ecd-4d6e-9056-921b87c2091a",
+      "title": "Missing Permissions-Policy Header",
+      "severity": "INFO",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"header\": \"permissions-policy\", \"value\": null}",
+      "impact": "The Permissions-Policy header is absent.  This header allows sites to selectively disable browser features (camera, microphone, geolocation, etc.) that the application does not use.",
+      "remediation": [
+        "Add 'Permissions-Policy: geolocation=(), camera=(), microphone=()' (restricting features your application does not need)."
+      ],
+      "cvss": null,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.390592+00:00",
+      "description": "The Permissions-Policy header is absent.  This header allows sites to selectively disable browser features (camera, microphone, geolocation, etc.) that the application does not use."
+    },
+    {
+      "id": "308fde08-6fe2-4cc1-9318-b5346f3acb21",
+      "title": "Missing Referrer-Policy Header",
+      "severity": "LOW",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"header\": \"referrer-policy\", \"value\": null}",
+      "impact": "The Referrer-Policy header is absent.  Browsers default to sending the full referrer URL to third-party destinations, potentially leaking sensitive path or query parameters.",
+      "remediation": [
+        "Set the header: 'Referrer-Policy: strict-origin-when-cross-origin'"
+      ],
+      "cvss": 3.1,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.351979+00:00",
+      "description": "The Referrer-Policy header is absent.  Browsers default to sending the full referrer URL to third-party destinations, potentially leaking sensitive path or query parameters."
+    },
+    {
+      "id": "16ceb30c-a065-4fe8-93af-0845e58f9fd9",
+      "title": "Missing or Weak X-Content-Type-Options Header",
+      "severity": "LOW",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"header\": \"x-content-type-options\", \"value\": null}",
+      "impact": "X-Content-Type-Options is absent (expected 'nosniff').  Browsers may MIME-sniff responses, allowing content-type confusion attacks.",
+      "remediation": [
+        "Set the header: 'X-Content-Type-Options: nosniff'"
+      ],
+      "cvss": 3.1,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.315608+00:00",
+      "description": "X-Content-Type-Options is absent (expected 'nosniff').  Browsers may MIME-sniff responses, allowing content-type confusion attacks."
+    },
+    {
+      "id": "d3968707-5fb5-4f37-85b6-571aa1d4c9d4",
+      "title": "Missing Clickjacking Protection (X-Frame-Options / frame-ancestors)",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"x-frame-options\": null, \"csp_frame_ancestors\": false}",
+      "impact": "Neither the X-Frame-Options header nor a CSP frame-ancestors directive is set.  Without clickjacking protection, the page can be embedded in an <iframe> on a malicious site.",
+      "remediation": [
+        "Add 'X-Frame-Options: SAMEORIGIN' or include 'frame-ancestors \\'self\\'' in your Content-Security-Policy."
+      ],
+      "cvss": 4.3,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.283667+00:00",
+      "description": "Neither the X-Frame-Options header nor a CSP frame-ancestors directive is set.  Without clickjacking protection, the page can be embedded in an <iframe> on a malicious site."
+    },
+    {
+      "id": "b3926a4c-557c-4db9-948e-49bfd5830527",
+      "title": "Missing Content-Security-Policy Header",
+      "severity": "HIGH",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"header\": \"content-security-policy\", \"value\": null}",
+      "impact": "The Content-Security-Policy header is absent.  Without CSP, browsers do not restrict which origins may load scripts, styles, and other resources, significantly increasing the risk of cross-site scripting (XSS) attacks.",
+      "remediation": [
+        "Add a Content-Security-Policy header.  Recommended starting policy: \"default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self';\""
+      ],
+      "cvss": 6.1,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.221288+00:00",
+      "description": "The Content-Security-Policy header is absent.  Without CSP, browsers do not restrict which origins may load scripts, styles, and other resources, significantly increasing the risk of cross-site scripting (XSS) attacks."
+    },
+    {
+      "id": "86f1881d-4be9-4323-85a7-6c3863a167ff",
+      "title": "Plain HTTP Content Served Without HTTPS Redirect",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "verification": "CONFIRMED",
+      "confidence": "CONFIRMED",
+      "asset": "misconfigured.reconshield.local",
+      "evidence": "{\"target_url\": \"http://misconfigured.reconshield.local:8081\", \"status_code\": 200, \"location_header\": null, \"headers\": {\"server\": \"Apache/2.4.29 (Ubuntu), Apache/2.4.29 (Ubuntu)\", \"date\": \"Sat, 21 Nov 2026 16:45:53 GMT\", \"content-type\": \"text/html\", \"x-powered-by\": \"PHP/7.2.24\", \"access-control-allow-origin\": \"*\", \"access-control-allow-credentials\": \"true\", \"set-cookie\": \"session_id=legacy_sess_998877; Path=/\"}, \"timestamp\": \"2026-11-21T16:45:53.195711+00:00\"}",
+      "impact": "Web server serves plain HTTP content directly (HTTP 200) without redirecting clients to HTTPS. Cleartext communications are vulnerable to eavesdropping and manipulation.",
+      "remediation": [
+        "Configure web server to redirect all HTTP requests on port 80 to HTTPS on port 443 with a 301 status code.; Enforce strict HTTPS-only transport security across the application perimeter."
+      ],
+      "cvss": 5.3,
+      "cve": "N/A",
+      "endpoint": "https://misconfigured.reconshield.local",
+      "detection_method": "Automated TLS/Header Analysis",
+      "detected_at": "2026-11-21T16:45:59.185169+00:00",
+      "description": "Web server serves plain HTTP content directly (HTTP 200) without redirecting clients to HTTPS. Cleartext communications are vulnerable to eavesdropping and manipulation."
+    }
+  ],
+  "passed_checks": [
+    {
+      "name": "TLS Modern Protocol Negotiation",
+      "reason": "Target uses unencrypted HTTP; TLS protocol handshake is not applicable.",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "name": "TLS Certificate Validity",
+      "reason": "Target uses unencrypted HTTP; TLS certificate inspection is not applicable.",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "name": "HSTS Configuration",
+      "reason": "HSTS policy header requires HTTPS; ignored on plain HTTP (RFC 6797).",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "name": "Mixed Content Indicators",
+      "reason": "Mixed content checks evaluate insecure HTTP resources on HTTPS origins; not applicable to plain HTTP.",
+      "status": "NOT_APPLICABLE"
+    }
+  ],
+  "not_applicable_checks": [
+    {
+      "name": "TLS Modern Protocol Negotiation",
+      "reason": "Target uses unencrypted HTTP; TLS protocol handshake is not applicable.",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "name": "TLS Certificate Validity",
+      "reason": "Target uses unencrypted HTTP; TLS certificate inspection is not applicable.",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "name": "HSTS Configuration",
+      "reason": "HSTS policy header requires HTTPS; ignored on plain HTTP (RFC 6797).",
+      "status": "NOT_APPLICABLE"
+    },
+    {
+      "name": "Mixed Content Indicators",
+      "reason": "Mixed content checks evaluate insecure HTTP resources on HTTPS origins; not applicable to plain HTTP.",
+      "status": "NOT_APPLICABLE"
+    }
+  ]
+}

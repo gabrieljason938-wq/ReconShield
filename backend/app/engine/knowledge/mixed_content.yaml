@@ -1,0 +1,22 @@
+check_key: "mixed_content"
+title: "Mixed Active/Passive Insecure Content"
+category: "TRANSPORT_SECURITY"
+severity_default: "MEDIUM"
+
+small_business_summary: |
+  Mixed content happens when a secure webpage (https://) loads scripts, images, or stylesheets 
+  over unencrypted links (http://). This weakens browser security locks and may allow attackers 
+  to tamper with the page or steal visitor session data.
+
+developer_guidance:
+  code: |
+    # Update resource URLs in HTML/templates to use relative or HTTPS paths:
+    # Change: <script src="http://cdn.example.com/lib.js">
+    # To:     <script src="https://cdn.example.com/lib.js">
+  csp_upgrade: |
+    # Add Content-Security-Policy directive to auto-upgrade insecure requests:
+    Content-Security-Policy: upgrade-insecure-requests;
+
+references:
+  - "https://developer.mozilla.org/en-US/docs/Web/Security/Mixed_content"
+  - "https://web.dev/what-is-mixed-content/"

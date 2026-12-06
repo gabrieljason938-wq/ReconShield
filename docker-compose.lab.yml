@@ -1,0 +1,76 @@
+services:
+  # ----------------------------------------------------------------------------
+  # ReconShield Test Lab: Controlled Assessment Targets (Profile: lab)
+  # Run with: docker compose -f docker-compose.yml -f docker-compose.lab.yml --profile lab up -d
+  # ----------------------------------------------------------------------------
+
+  # 1. Misconfigured HTTP Server (Missing headers, CORS, verbose banners, insecure cookies, .git exposed)
+  lab-misconfigured-http:
+    profiles: ["lab"]
+    build:
+      context: .
+      dockerfile: lab/Dockerfile
+    container_name: reconshield-lab-misconfigured-http
+    command: ["python", "servers/misconfigured_http.py", "8081"]
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    networks:
+      reconshield-worker-egress:
+        aliases:
+          - misconfigured.reconshield.local
+          - lab-misconfigured-http
+
+  # 2. Misconfigured HTTPS Server (Expired self-signed cert, no HSTS)
+  lab-misconfigured-https:
+    profiles: ["lab"]
+    build:
+      context: .
+      dockerfile: lab/Dockerfile
+    container_name: reconshield-lab-misconfigured-https
+    command: ["python", "servers/misconfigured_https.py", "8443"]
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    networks:
+      reconshield-worker-egress:
+        aliases:
+          - misconfigured-ssl.reconshield.local
+          - lab-misconfigured-https
+
+  # 3. Legacy TCP Service Listeners (OpenSSH 7.4, vsftpd 2.3.4, Postfix)
+  lab-legacy-tcp:
+    profiles: ["lab"]
+    build:
+      context: .
+      dockerfile: lab/Dockerfile
+    container_name: reconshield-lab-legacy-tcp
+    command: ["python", "servers/legacy_tcp_listeners.py"]
+    restart: unless-stopped
+    ports:
+      - "2222:2222"
+      - "2121:2121"
+      - "2525:2525"
+    networks:
+      reconshield-worker-egress:
+        aliases:
+          - legacy-tcp.reconshield.local
+          - lab-legacy-tcp
+
+  # 4. Hardened Control Server (301 redirect, full security headers, strict cookies, security.txt)
+  lab-hardened-control:
+    profiles: ["lab"]
+    build:
+      context: .
+      dockerfile: lab/Dockerfile
+    container_name: reconshield-lab-hardened-control
+    command: ["python", "servers/hardened_control.py", "8082", "8444"]
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+      - "8444:8444"
+    networks:
+      reconshield-worker-egress:
+        aliases:
+          - hardened.reconshield.local
+          - lab-hardened-control

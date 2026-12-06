@@ -1,0 +1,374 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@theme {
+  /* ── Brand Color Palette ── */
+  --color-forest: #1b5238;
+  --color-action: #26734d;
+  --color-sage: #4e9f76;
+  --color-soft-mint: #ddf4e5;
+  --color-pale-mint: #edf8f0;
+
+  /* ── Neutrals & Surfaces ── */
+  --color-canvas: #f4f5f7;
+  --color-card: #ffffff;
+  --color-muted-surface: #f8faf8;
+  --color-text-primary: #17211b;
+  --color-text-secondary: #69756d;
+  --color-base-border: #e5e7eb;
+
+  /* ── Brand & Architectural Color Tokens (from Stitch spec) ── */
+  --color-primary: #1b5238;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #26734d;
+  --color-on-primary-container: #a8f5c6;
+  --color-primary-fixed: #a6f3c4;
+  --color-primary-fixed-dim: #8ad7a9;
+  --color-on-primary-fixed: #002111;
+  --color-on-primary-fixed-variant: #005231;
+
+  --color-secondary: #4e9f76;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #b3edc9;
+  --color-on-secondary-container: #386d51;
+  --color-secondary-fixed: #b6efcc;
+  --color-secondary-fixed-dim: #9bd3b1;
+  --color-on-secondary-fixed: #002112;
+  --color-on-secondary-fixed-variant: #195036;
+
+  --color-tertiary: #005a39;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #1d744f;
+  --color-on-tertiary-container: #a3f7c8;
+  --color-tertiary-fixed: #a1f4c5;
+  --color-tertiary-fixed-dim: #85d7aa;
+  --color-on-tertiary-fixed: #002112;
+  --color-on-tertiary-fixed-variant: #005234;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-background: #f4f5f7;
+  --color-on-background: #17211b;
+  --color-surface: #ffffff;
+  --color-on-surface: #17211b;
+  --color-surface-variant: #d9e6dc;
+  --color-on-surface-variant: #3f4942;
+
+  --color-surface-bright: #f0fdf2;
+  --color-surface-dim: #d1ddd3;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #eaf7ed;
+  --color-surface-container: #e4f1e7;
+  --color-surface-container-high: #dfebe1;
+  --color-surface-container-highest: #d9e6dc;
+
+  --color-outline: #6f7a71;
+  --color-outline-variant: #bfc9c0;
+  --color-inverse-surface: #28332c;
+  --color-inverse-on-surface: #e7f4ea;
+  --color-inverse-primary: #8ad7a9;
+  --color-surface-tint: #1c6b46;
+
+  /* ── Severity tokens (WCAG 2.2 AA Calibrated: foreground + background) ── */
+  --color-severity-critical-bg: #fee2e2;
+  --color-severity-critical-fg: #991b1b;
+  --color-severity-high-bg: #fee2e2;
+  --color-severity-high-fg: #cf1919;
+  --color-severity-medium-bg: #fef3c7;
+  --color-severity-medium-fg: #b45309;
+  --color-severity-low-bg: #dbeafe;
+  --color-severity-low-fg: #205ee6;
+  --color-severity-info-bg: #f1f5f9;
+  --color-severity-info-fg: #617188;
+  --color-severity-passed-bg: #ddf4e5;
+  --color-severity-passed-fg: #26734d;
+
+  /* ── Semantic action colors ── */
+  --color-action-primary: #26734d;
+  --color-action-primary-hover: #1b5238;
+
+  /* ── Typography scale ── */
+  --font-family-sans: 'Inter', sans-serif;
+
+  /* ── Border radius (16px card radius per spec) ── */
+  --radius-card: 1rem;
+  --radius-btn: 0.5rem;
+  --radius-input: 0.5rem;
+  --radius-badge: 9999px;
+
+  /* ── Elevation Shadows ── */
+  --shadow-level-1: 0 1px 3px rgba(23, 33, 27, 0.04), 0 1px 2px rgba(23, 33, 27, 0.02);
+  --shadow-level-2: 0 4px 6px -1px rgba(23, 33, 27, 0.06), 0 2px 4px -2px rgba(23, 33, 27, 0.04);
+  --shadow-level-3: 0 20px 25px -5px rgba(23, 33, 27, 0.08), 0 8px 10px -6px rgba(23, 33, 27, 0.04);
+  --shadow-level-4: 0 25px 50px -12px rgba(23, 33, 27, 0.15);
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    overscroll-behavior: none;
+  }
+
+  body {
+    font-family: var(--font-family-sans);
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-width: 320px;
+  }
+
+  /* Visible focus rings — keyboard only */
+  :focus-visible {
+    outline: 2px solid var(--color-primary-container);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Remove default focus ring for mouse users */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-outline-variant);
+    border-radius: 9999px;
+  }
+}
+
+/* ── Utility classes (design system shortcuts) ── */
+@layer utilities {
+  .text-display {
+    font-size: 3rem;
+    line-height: 3.5rem;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  .text-headline-lg {
+    font-size: 2rem;
+    line-height: 2.5rem;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+  .text-headline-md {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  .text-headline-sm {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+  }
+  .text-title-lg {
+    font-size: 1.125rem;
+    line-height: 1.625rem;
+    letter-spacing: -0.01em;
+    font-weight: 600;
+  }
+  .text-title-md {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    letter-spacing: -0.005em;
+    font-weight: 600;
+  }
+  .text-body-lg {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    letter-spacing: 0em;
+    font-weight: 400;
+  }
+  .text-body-md {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    letter-spacing: 0em;
+    font-weight: 400;
+  }
+  .text-body-sm {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    letter-spacing: 0.005em;
+    font-weight: 400;
+  }
+  .text-label-lg {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    letter-spacing: 0.01em;
+    font-weight: 500;
+  }
+  .text-label-md {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.03em;
+    font-weight: 600;
+  }
+  .text-label-sm {
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+
+  /* Sidebar width token */
+  .sidebar-width {
+    width: 248px;
+  }
+}
+
+/* ── Animations ── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.animate-pulse-dot {
+  animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: -468px 0; }
+  100% { background-position: 468px 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    to right,
+    var(--color-surface-container-high) 8%,
+    var(--color-surface-container) 18%,
+    var(--color-surface-container-high) 33%
+  );
+  background-size: 800px 104px;
+  animation: skeleton-shimmer 1.4s linear infinite;
+  border-radius: 0.5rem;
+}
+
+/* ── Drawer overlay ── */
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(19, 30, 24, 0.4);
+  z-index: 40;
+  backdrop-filter: blur(2px);
+}
+
+/* ── Toast aria-live region ── */
+.toast-region {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+/* ── Print Stylesheet (Clean A4 Document) ── */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm;
+  }
+
+  /* Hide app frame elements, navigation, sidebars, buttons, toolbars, toasts */
+  aside,
+  header,
+  nav,
+  .no-print,
+  button,
+  .toast-region,
+  .drawer-overlay,
+  [role="status"],
+  [role="alert"] {
+    display: none !important;
+  }
+
+  /* Reset layout margins and background for paper */
+  html, body {
+    background: #ffffff !important;
+    color: #131e18 !important;
+    font-size: 11pt !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  #main-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    min-height: auto !important;
+  }
+
+  /* Clean wrapper styling */
+  .print-clean {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    background: transparent !important;
+  }
+
+  /* Page-break rules for sections and tables */
+  .break-inside-avoid,
+  .report-section,
+  .report-card,
+  article > section,
+  table,
+  tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tfoot {
+    display: table-footer-group;
+  }
+
+  /* Retain styling and prevent links from showing ugly URLs */
+  a {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* ── Reduced Motion Support (WCAG 2.3.3) ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+

@@ -1,0 +1,24 @@
+check_key: "service_discovery"
+title: "Exposed Administrative & Database Services"
+category: "INFRASTRUCTURE"
+severity_default: "HIGH"
+
+small_business_summary: |
+  Database listeners (such as MySQL, PostgreSQL, Redis, MongoDB) and remote administration 
+  ports (SSH, FTP, Telnet) should never be exposed directly to the open internet. 
+  Leaving them publicly reachable invites automated brute-force attacks and credential stuffing.
+
+developer_guidance:
+  firewall: |
+    # Restrict administrative ports using UFW or cloud security groups:
+    # Allow SSH only from specific VPN or office static IP:
+    ufw allow from 203.0.113.50 to any port 22 proto tcp
+    # Ensure databases listen only on localhost or private VPC:
+    # In my.cnf / postgresql.conf: bind-address = 127.0.0.1
+  cloud: |
+    # In AWS Security Groups / GCP Firewall:
+    # Remove 0.0.0.0/0 ingress rules for ports 22, 3306, 5432, 6379, 27017.
+
+references:
+  - "https://www.cisa.gov/resources-tools/resources/securing-network-infrastructure"
+  - "https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html"

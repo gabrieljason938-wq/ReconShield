@@ -1,0 +1,32 @@
+check_key: "standard_files"
+title: "Sensitive Files & Directory Exposure"
+category: "INFORMATION_DISCLOSURE"
+severity_default: "CRITICAL"
+
+small_business_summary: |
+  Leaving sensitive files like environment configurations (.env) or source code repositories (.git) 
+  publicly accessible allows unauthorized outsiders to view database passwords, API credentials, 
+  and private source code.
+
+developer_guidance:
+  nginx: |
+    # Deny access to hidden files and sensitive directories:
+    location ~ /\.(?!well-known) {
+        deny all;
+        return 404;
+    }
+    location ~* \.(env|git|bak|backup|sql|log)$ {
+        deny all;
+        return 404;
+    }
+  apache: |
+    # In .htaccess or httpd.conf:
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+    <FilesMatch "\.(env|git|bak|sql)$">
+        Require all denied
+    </FilesMatch>
+
+references:
+  - "https://cheatsheetseries.owasp.org/cheatsheets/File_Inclusion_Cheat_Sheet.html"

@@ -1,0 +1,1143 @@
+openapi: 3.0.3
+info:
+  title: ReconShield Assessment Engine API
+  version: 1.0.0
+  description: |
+    REST API specification for ReconShield — an ethical hacking, penetration testing telemetry, and continuous attack surface management platform.
+    
+    ### Zero-Trust Client Architecture
+    The frontend UI is an untrusted presentation layer. Scope checks, tenant permissions, role-based access control, and legal testing authorization are strictly verified and re-validated server-side by the backend on every request.
+servers:
+  - url: /api/v1
+    description: Default relative API path
+  - url: http://localhost:8080/api/v1
+    description: Local development backend engine
+  - url: https://api.reconshield.io/api/v1
+    description: Production API gateway
+
+tags:
+  - name: Auth
+    description: Session authentication and identity endpoints
+  - name: Assessments
+    description: Ethical hacking scans and real-time telemetry pipelines
+  - name: Findings
+    description: Vulnerabilities, CVEs, severity triage, and remediation statuses
+  - name: Assets
+    description: Attack surface perimeter discovery and inventory
+  - name: Reports
+    description: Cryptographically signed security summaries, PDF & CSV exports
+  - name: Notifications
+    description: Real-time scan and vulnerability alerts
+  - name: Settings
+    description: Assessor preferences, authorized scopes, and tenant configuration
+  - name: Dashboard
+    description: Aggregated security posture metrics and telemetry trends
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate user session
+      description: Exchanges assessor email and password credentials for a signed JWT session token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponseEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '422':
+          $ref: '#/components/responses/422ValidationError'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get authenticated assessor profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user identity profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Invalidate user session
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Session invalidated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+
+  /assessments:
+    get:
+      tags: [Assessments]
+      summary: List assessments
+      description: Returns a paginated list of queued, running, and historical security assessments with optional status and text filters.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/AssessmentStatus'
+        - name: search
+          in: query
+          description: Search target URL or report ID
+          schema:
+            type: string
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [startedAt, reportId, status, findingsCount]
+        - name: sortDir
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        '200':
+          description: Paginated assessment records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentListEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+
+    post:
+      tags: [Assessments]
+      summary: Initiate an ethical security assessment
+      description: |
+        Dispatches a security probe pipeline against an authorized target URL.
+        
+        **Zero-Trust Enforcement**:
+        1. Target URL is parsed and verified server-side against authorized tenant scope. Returns 403 OUT_OF_SCOPE if unauthorized.
+        2. `authorized` consent flag MUST be true. Returns 422 if false or missing.
+        3. Returns 409 CONFLICT if another active scan is already executing against this target.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAssessmentRequest'
+      responses:
+        '201':
+          description: Assessment created and queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentEnvelope'
+        '400':
+          $ref: '#/components/responses/400BadRequest'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+        '422':
+          $ref: '#/components/responses/422ValidationError'
+
+  /assessments/{id}:
+    get:
+      tags: [Assessments]
+      summary: Get assessment details and live pipeline step status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: a-003
+      responses:
+        '200':
+          description: Assessment telemetry and steps
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+
+  /assessments/{id}/cancel:
+    post:
+      tags: [Assessments]
+      summary: Cancel an active assessment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Assessment cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '409':
+          $ref: '#/components/responses/409Conflict'
+
+  /findings:
+    get:
+      tags: [Findings]
+      summary: List security findings
+      description: Searchable, filterable list of discovered vulnerabilities across target assets and assessments.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: assessmentId
+          in: query
+          schema:
+            type: string
+        - name: assetId
+          in: query
+          schema:
+            type: string
+        - name: severity
+          in: query
+          schema:
+            $ref: '#/components/schemas/Severity'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/FindingStatus'
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated findings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FindingListEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+
+  /findings/{id}:
+    get:
+      tags: [Findings]
+      summary: Get finding diagnostic details
+      description: Returns complete vulnerability diagnostic details including CVE, CVSS, raw cryptographic evidence, and remediation instructions.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: f-001
+      responses:
+        '200':
+          description: Finding diagnostic details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FindingEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+
+  /findings/{id}/status:
+    patch:
+      tags: [Findings]
+      summary: Update finding remediation status
+      description: Requires ASSESSOR or ADMIN role. Updates triage status (open, in_review, remediated, accepted, false_positive) with audit notes.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateFindingStatusRequest'
+      responses:
+        '200':
+          description: Finding status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FindingEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '403':
+          $ref: '#/components/responses/403Forbidden'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+
+  /assets:
+    get:
+      tags: [Assets]
+      summary: List discovered assets
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: scope
+          in: query
+          schema:
+            type: string
+            enum: [in_scope, requires_authorization]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Paginated asset records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetListEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+
+  /assets/{id}:
+    get:
+      tags: [Assets]
+      summary: Get asset topology and open service ports
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Asset profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+
+  /reports:
+    get:
+      tags: [Reports]
+      summary: List generated assessment security reports
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportListEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+
+  /reports/{assessmentId}:
+    get:
+      tags: [Reports]
+      summary: Get executive security report for an assessment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: assessmentId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: RS-2026-0024
+      responses:
+        '200':
+          description: Security report document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+
+  /reports/{assessmentId}/export:
+    get:
+      tags: [Reports]
+      summary: Export report as CSV or PDF
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: assessmentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [csv, pdf]
+      responses:
+        '200':
+          description: Exported document stream
+          content:
+            text/csv:
+              schema:
+                type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+        '404':
+          $ref: '#/components/responses/404NotFound'
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: List user notifications
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationListEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+
+  /notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      summary: Mark notification as read
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notification marked read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+
+  /notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: Mark all notifications as read
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: All notifications marked read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+
+  /settings:
+    get:
+      tags: [Settings]
+      summary: Get tenant and assessor configuration
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+
+    patch:
+      tags: [Settings]
+      summary: Update settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSettingsRequest'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SettingsEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+
+  /dashboard/stats:
+    get:
+      tags: [Dashboard]
+      summary: Get aggregated security posture telemetry
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStatsEnvelope'
+        '401':
+          $ref: '#/components/responses/401Unauthorized'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    400BadRequest:
+      description: Malformed request syntax
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    401Unauthorized:
+      description: Missing, invalid, or expired authentication token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    403Forbidden:
+      description: Insufficient permissions or target domain out of authorized scope
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    404NotFound:
+      description: Entity not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    409Conflict:
+      description: Conflict with existing state (e.g., active scan already running)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    422ValidationError:
+      description: Semantic validation failure
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+
+  schemas:
+    Severity:
+      type: string
+      enum: [critical, high, medium, low, informational, passed]
+
+    AssessmentStatus:
+      type: string
+      enum: [queued, running, completed, failed, cancelled]
+
+    FindingStatus:
+      type: string
+      enum: [open, in_review, remediated, accepted, false_positive]
+
+    ScanProfile:
+      type: string
+      enum: [basic, standard, deep]
+
+    ApiError:
+      type: object
+      required: [message, code, statusCode]
+      properties:
+        message:
+          type: string
+          example: Target is outside authorized scope
+        code:
+          type: string
+          example: FORBIDDEN
+        statusCode:
+          type: integer
+          example: 403
+        fieldErrors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+        requestId:
+          type: string
+          example: req_01HPX789ABCD
+
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          example: targetUrl
+        message:
+          type: string
+          example: Must be a valid URL
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: assessor@reconshield.io
+        password:
+          type: string
+          format: password
+          example: ReconShield2026!
+
+    CreateAssessmentRequest:
+      type: object
+      required: [targetUrl, profile, authorized]
+      properties:
+        targetUrl:
+          type: string
+          format: uri
+          example: https://demo.example.com
+        profile:
+          $ref: '#/components/schemas/ScanProfile'
+          default: standard
+        authorized:
+          type: boolean
+          description: Must be true attesting legal authorization to probe target
+          example: true
+        notes:
+          type: string
+          example: Q4 perimeter assessment
+        enableSSLCheck:
+          type: boolean
+          default: true
+        enablePortScan:
+          type: boolean
+          default: true
+        enableHeaderAnalysis:
+          type: boolean
+          default: true
+
+    UpdateFindingStatusRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: '#/components/schemas/FindingStatus'
+        notes:
+          type: string
+          example: Deployed TLS certificate renewal patch
+
+    UpdateSettingsRequest:
+      type: object
+      properties:
+        notifications:
+          type: object
+        scanDefaults:
+          type: object
+
+    User:
+      type: object
+      required: [id, email, name, role]
+      properties:
+        id:
+          type: string
+          example: u-001
+        email:
+          type: string
+          example: assessor@reconshield.io
+        name:
+          type: string
+          example: Jordan S.
+        role:
+          type: string
+          enum: [admin, assessor, viewer]
+          example: assessor
+        avatarUrl:
+          type: string
+        lastLoginAt:
+          type: string
+          format: date-time
+
+    AssessmentStep:
+      type: object
+      required: [id, name, state]
+      properties:
+        id:
+          type: string
+          example: step-1
+        name:
+          type: string
+          example: Subdomain & DNS Enumeration
+        state:
+          type: string
+          enum: [pending, in_progress, completed, failed, skipped]
+        durationSeconds:
+          type: integer
+          example: 14
+        details:
+          type: string
+
+    Assessment:
+      type: object
+      required: [id, targetUrl, profile, status, startedAt, steps]
+      properties:
+        id:
+          type: string
+          example: a-003
+        reportId:
+          type: string
+          example: RS-2026-0024
+        targetUrl:
+          type: string
+          example: https://demo.example.com
+        profile:
+          $ref: '#/components/schemas/ScanProfile'
+        status:
+          $ref: '#/components/schemas/AssessmentStatus'
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          type: integer
+          example: 98
+        progressPercent:
+          type: integer
+          example: 100
+        totalFindings:
+          type: integer
+          example: 8
+        criticalCount:
+          type: integer
+          example: 2
+        highCount:
+          type: integer
+          example: 3
+        mediumCount:
+          type: integer
+          example: 2
+        lowCount:
+          type: integer
+          example: 1
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssessmentStep'
+
+    Finding:
+      type: object
+      required: [id, assessmentId, title, severity, status, detectedAt]
+      properties:
+        id:
+          type: string
+          example: f-001
+        assessmentId:
+          type: string
+          example: a-003
+        title:
+          type: string
+          example: Expired TLS Certificate — demo.example.com
+        description:
+          type: string
+        severity:
+          $ref: '#/components/schemas/Severity'
+        status:
+          $ref: '#/components/schemas/FindingStatus'
+        cve:
+          type: string
+          example: CVE-2024-38475
+        cvssScore:
+          type: number
+          example: 9.8
+        endpoint:
+          type: string
+          example: https://demo.example.com:443
+        evidence:
+          type: string
+        remediation:
+          type: string
+        detectedAt:
+          type: string
+          format: date-time
+
+    Asset:
+      type: object
+      required: [id, hostname, type, scope, status]
+      properties:
+        id:
+          type: string
+          example: asset-01
+        hostname:
+          type: string
+          example: demo.example.com
+        ip:
+          type: string
+          example: 45.33.32.156
+        type:
+          type: string
+          enum: [domain, ip, service, repository]
+        scope:
+          type: string
+          enum: [in_scope, requires_authorization]
+        status:
+          type: string
+          enum: [active, inactive, unknown]
+        findingsCount:
+          type: integer
+          example: 4
+
+    Report:
+      type: object
+      required: [id, assessmentId, generatedAt, summary]
+      properties:
+        id:
+          type: string
+          example: rep-001
+        assessmentId:
+          type: string
+          example: a-003
+        generatedAt:
+          type: string
+          format: date-time
+        summary:
+          type: string
+        signatureHash:
+          type: string
+          example: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+    Notification:
+      type: object
+      required: [id, title, message, createdAt, read]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    Settings:
+      type: object
+      properties:
+        userId:
+          type: string
+        emailNotifications:
+          type: boolean
+        slackWebhook:
+          type: string
+        defaultScanProfile:
+          $ref: '#/components/schemas/ScanProfile'
+
+    DashboardStats:
+      type: object
+      properties:
+        totalAssessments:
+          type: integer
+        assetsDiscovered:
+          type: integer
+        findingsCount:
+          type: integer
+        highRiskFindings:
+          type: integer
+        securityPostureScore:
+          type: integer
+        postureLabel:
+          type: string
+        postureRank:
+          type: string
+        activeScans:
+          type: integer
+
+    # Envelopes
+    LoginResponseEnvelope:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            token:
+              type: string
+            user:
+              $ref: '#/components/schemas/User'
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    UserEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/User'
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    AssessmentEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Assessment'
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    AssessmentListEnvelope:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Assessment'
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        hasNextPage:
+          type: boolean
+        hasPrevPage:
+          type: boolean
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    FindingEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Finding'
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    FindingListEnvelope:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Finding'
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        hasNextPage:
+          type: boolean
+        hasPrevPage:
+          type: boolean
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    AssetEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Asset'
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    AssetListEnvelope:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Asset'
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        hasNextPage:
+          type: boolean
+        hasPrevPage:
+          type: boolean
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    ReportEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Report'
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    ReportListEnvelope:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Report'
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    NotificationListEnvelope:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    SettingsEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Settings'
+        isMock:
+          type: boolean
+        requestId:
+          type: string
+
+    DashboardStatsEnvelope:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/DashboardStats'
+        isMock:
+          type: boolean
+        requestId:
+          type: string

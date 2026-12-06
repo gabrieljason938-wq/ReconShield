@@ -1,0 +1,24 @@
+check_key: "tls_protocol"
+title: "Deprecated TLS Protocol Versions (TLS 1.0 & 1.1)"
+category: "TRANSPORT_SECURITY"
+severity_default: "MEDIUM"
+
+small_business_summary: |
+  Older encryption standards (TLS 1.0 and TLS 1.1) have known mathematical flaws that allow 
+  attackers to decrypt private web sessions. Modern browsers and security standards (such as 
+  PCI-DSS for card payments) require disabling these legacy versions in favor of TLS 1.2 and 1.3.
+
+developer_guidance:
+  nginx: |
+    # In /etc/nginx/nginx.conf or server block:
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+  apache: |
+    # In /etc/apache2/mods-available/ssl.conf:
+    SSLProtocol all -SSLv3 -TLSv1 -TLSv1.1
+  caddy: |
+    # Caddy defaults to TLS 1.2 and 1.3 automatically.
+
+references:
+  - "https://datatracker.ietf.org/doc/rfc8996/"
+  - "https://wiki.mozilla.org/Security/Server_Side_TLS"

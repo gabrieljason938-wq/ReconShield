@@ -1,0 +1,181 @@
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Database: PostgreSQL 16
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: reconshield-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-reconshield}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-reconshield}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - reconshield_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-reconshield} -d ${POSTGRES_DB:-reconshield}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      reconshield-net:
+        aliases:
+          - postgres
+          - reconshield-postgres
+
+  # ----------------------------------------------------------------------------
+  # 2. Backend: FastAPI REST API & Assessment Foundation
+  # ----------------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: reconshield-backend
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      PROJECT_NAME: ${PROJECT_NAME:-ReconShield Assessment Engine}
+      API_V1_PREFIX: ${API_V1_PREFIX:-/api/v1}
+      PORT: 8000
+      HOST: 0.0.0.0
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-480}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-reconshield}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-reconshield}}
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:5173","http://127.0.0.1:5173","http://localhost:8080","http://127.0.0.1:8080"]}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
+      AUDIT_LOG_ENABLED: ${AUDIT_LOG_ENABLED:-true}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@reconshield.io}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_ASSESSOR_EMAIL: ${SEED_ASSESSOR_EMAIL:-assessor@reconshield.io}
+      SEED_ASSESSOR_PASSWORD: ${SEED_ASSESSOR_PASSWORD:-}
+      SEED_VIEWER_EMAIL: ${SEED_VIEWER_EMAIL:-viewer@reconshield.io}
+      SEED_VIEWER_PASSWORD: ${SEED_VIEWER_PASSWORD:-}
+      ALLOWED_LAB_SCOPES: ${ALLOWED_LAB_SCOPES:-["misconfigured.reconshield.local","hardened.reconshield.local","legacy-tcp.reconshield.local","misconfigured-ssl.reconshield.local","lab.reconshield.local"]}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - reconshield_backend_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - reconshield-net
+      - reconshield-worker-egress
+
+  # ----------------------------------------------------------------------------
+  # 3. Frontend: Production SPA (Nginx) & Optional Vite Dev Profile
+  # ----------------------------------------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: reconshield-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:80/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    networks:
+      - reconshield-net
+
+  frontend-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: reconshield-frontend-dev
+    profiles: ["dev"]
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
+      VITE_USE_MOCK: ${VITE_USE_MOCK:-false}
+    ports:
+      - "5174:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:5173/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - reconshield-net
+
+  # ----------------------------------------------------------------------------
+  # 4. Worker: Security Assessment Engine Background Worker (Hardened Sandbox)
+  # ----------------------------------------------------------------------------
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: reconshield-worker
+    command: ["python", "-m", "backend.app.worker"]
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+      - /app/logs:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, time; t = os.path.getmtime('/tmp/worker.heartbeat'); exit(0 if time.time() - t < 30 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: ${DOCKER_DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-reconshield}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-reconshield}}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+      ALLOWED_LAB_SCOPES: ${ALLOWED_LAB_SCOPES:-["misconfigured.reconshield.local","hardened.reconshield.local","legacy-tcp.reconshield.local","misconfigured-ssl.reconshield.local","lab.reconshield.local"]}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    networks:
+      - reconshield-net
+      - reconshield-worker-egress
+
+volumes:
+  reconshield_pgdata:
+    name: reconshield_pgdata
+  reconshield_backend_data:
+    name: reconshield_backend_data
+
+networks:
+  reconshield-net:
+    name: reconshield-net
+    driver: bridge
+  # Dedicated worker outbound network: isolates worker processes and prevents cross-container tampering
+  reconshield-worker-egress:
+    name: reconshield-worker-egress
+    driver: bridge

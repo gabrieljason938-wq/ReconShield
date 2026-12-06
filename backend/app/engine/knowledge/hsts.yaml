@@ -1,0 +1,23 @@
+check_key: "hsts"
+title: "HTTP Strict Transport Security (HSTS)"
+category: "TRANSPORT_SECURITY"
+severity_default: "LOW"
+
+small_business_summary: |
+  HSTS forces web browsers to connect to your site exclusively using HTTPS, preventing 
+  "SSL stripping" attacks where a malicious party downgrades a connection to unencrypted HTTP. 
+  It provides lasting protection against man-in-the-middle interception.
+
+developer_guidance:
+  nginx: |
+    # Add HSTS header with 1-year max-age and subdomains:
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+  apache: |
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+  cloudflare: |
+    Under SSL/TLS -> Edge Certificates, enable "HTTP Strict Transport Security (HSTS)", 
+    set max-age to at least 6 months, and check "Apply to subdomains".
+
+references:
+  - "https://hstspreload.org/"
+  - "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html"
