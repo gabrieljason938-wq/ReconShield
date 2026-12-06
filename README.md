@@ -1,15 +1,17 @@
 <div align="center">
 
+![ReconShield — Defensive Security Platform](docs/readme-assets/banner.svg)
+
 # 🛡️ ReconShield
 
 ### Automated Cybersecurity Footprinting, Attack Surface Discovery & Vulnerability Assessment
 
 **Discover · Assess · Prioritize · Protect**
 
-![Release](https://img.shields.io/badge/Release-1.0-0D9488?style=for-the-badge)
-![Security](https://img.shields.io/badge/Security-Authorized_Assessment-15803D?style=for-the-badge)
-![Tests](https://img.shields.io/badge/Tests-472_Passed-16A34A?style=for-the-badge)
-![Platform](https://img.shields.io/badge/Platform-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Release](docs/readme-assets/release.svg)
+![Security](docs/readme-assets/security.svg)
+![Tests](docs/readme-assets/tests.svg)
+![Platform](docs/readme-assets/platform.svg)
 
 [Overview](#overview) • [Features](#core-features) • [Architecture](#system-architecture) • [Installation](#getting-started) • [Security](#security-by-design)
 
@@ -78,16 +80,16 @@ flowchart TD
 
 <div align="center">
 
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Nginx](https://img.shields.io/badge/NGINX-009639?style=for-the-badge&logo=nginx&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-729B1B?style=for-the-badge&logo=vitest&logoColor=white)
-![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)
+![React](docs/readme-assets/react.svg)
+![TypeScript](docs/readme-assets/typescript.svg)
+![Vite](docs/readme-assets/vite.svg)
+![Python](docs/readme-assets/python.svg)
+![FastAPI](docs/readme-assets/fastapi.svg)
+![PostgreSQL](docs/readme-assets/postgresql.svg)
+![Docker](docs/readme-assets/docker.svg)
+![Nginx](docs/readme-assets/nginx.svg)
+![Vitest](docs/readme-assets/vitest.svg)
+![Pytest](docs/readme-assets/pytest.svg)
 
 </div>
 
@@ -242,7 +244,7 @@ If you discover a security issue, contact the repository maintainer privately. D
 **A. Jason Gabriel**  
 B.Tech Information Technology · SIMATS Engineering
 
-[![GitHub](https://img.shields.io/badge/GitHub-gabrieljason938--wq-181717?style=for-the-badge&logo=github)](https://github.com/gabrieljason938-wq)
+[![GitHub](docs/readme-assets/github.svg)](https://github.com/gabrieljason938-wq)
 
 ## License
 
